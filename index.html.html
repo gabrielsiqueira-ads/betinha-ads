@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Betinha ADS · Ybera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+/* ── TOKENS ─────────────────────────────────────────── */
+:root {
+  --black:   #0d0f10;
+  --ink:     #16191d;
+  --surface: #1c2026;
+  --card:    #232830;
+  --line:    rgba(255,255,255,0.07);
+  --line-md: rgba(255,255,255,0.13);
+  --text:    #edecea;
+  --muted:   #8a8884;
+  --hint:    #4a4845;
+  --lime:    #b8f542;
+  --lime-dk: #7db52a;
+  --lime-bg: rgba(184,245,66,0.08);
+  --red:     #f04f4f;
+  --red-bg:  rgba(240,79,79,0.10);
+  --amber:   #f0b429;
+  --amber-bg:rgba(240,180,41,0.10);
+  --blue:    #4b9cf5;
+  --blue-bg: rgba(75,156,245,0.10);
+  --r:       8px;
+  --rl:      12px;
+  --font:    'Inter', sans-serif;
+  --mono:    'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--black);color:var(--text);font-family:var(--font);font-size:13px;line-height:1.5}
+button{cursor:pointer;font-family:var(--font)}
+input,select,textarea{font-family:var(--font)}
+
+/* ── SHELL ───────────────────────────────────────────── */
+.shell{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* ── TOPBAR ──────────────────────────────────────────── */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;height:48px;flex-shrink:0;
+  background:var(--ink);border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{
+  width:28px;height:28px;border-radius:6px;
+  background:var(--lime);display:flex;align-items:center;justify-content:center;
+}
+.brand-mark span{font-family:var(--mono);font-size:9px;font-weight:500;color:#0d0f10;letter-spacing:-.5px}
+.brand-name{font-size:13px;font-weight:600;letter-spacing:-.02em}
+.brand-beta{
+  font-size:9px;font-family:var(--mono);padding:2px 6px;border-radius:4px;
+  background:var(--lime-bg);color:var(--lime);border:1px solid rgba(184,245,66,.2);
+  letter-spacing:.04em;
+}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.live-chip{display:flex;align-items:center;gap:5px;font-size:10px;font-family:var(--mono);color:var(--muted)}
+.pulse{width:5px;height:5px;border-radius:50%;background:var(--lime);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.date-chip{font-size:11px;font-family:var(--mono);color:var(--muted)}
+
+/* ── LAYOUT ──────────────────────────────────────────── */
+.body{display:flex;flex:1;overflow:hidden}
+
+/* ── SIDENAV ─────────────────────────────────────────── */
+.sidenav{
+  width:192px;flex-shrink:0;background:var(--ink);
+  border-right:1px solid var(--line);padding:12px 8px;
+  display:flex;flex-direction:column;gap:1px;overflow-y:auto;
+}
+.nav-label{
+  font-size:9px;font-family:var(--mono);letter-spacing:.08em;
+  text-transform:uppercase;color:var(--hint);padding:10px 8px 4px;
+}
+.nav-label:first-child{padding-top:0}
+.nb{
+  display:flex;align-items:center;gap:8px;width:100%;
+  padding:7px 8px;border-radius:var(--r);border:none;
+  background:transparent;color:var(--muted);
+  font-size:11px;font-weight:400;text-align:left;
+  transition:all .12s;white-space:nowrap;
+}
+.nb i{font-size:15px;flex-shrink:0}
+.nb:hover{background:var(--surface);color:var(--text)}
+.nb.on{background:var(--lime-bg);color:var(--lime);font-weight:500;border:1px solid rgba(184,245,66,.15)}
+.nb-ct{
+  margin-left:auto;font-size:9px;font-family:var(--mono);
+  padding:1px 5px;border-radius:3px;
+}
+.nb-ct.red{background:var(--red-bg);color:var(--red)}
+.nb-ct.amber{background:var(--amber-bg);color:var(--amber)}
+
+/* ── CONTENT ─────────────────────────────────────────── */
+.content{flex:1;overflow-y:auto;padding:20px}
+.page{display:none;animation:fi .15s ease}
+.page.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* ── TYPOGRAPHY ──────────────────────────────────────── */
+.pg-title{font-size:17px;font-weight:600;letter-spacing:-.02em;margin-bottom:3px}
+.pg-sub{font-size:11px;color:var(--muted);margin-bottom:16px}
+.sec-label{
+  font-size:9px;font-family:var(--mono);letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:8px;margin-top:16px;
+}
+
+/* ── CARDS ───────────────────────────────────────────── */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rl);padding:14px}
+.card+.card{margin-top:8px}
+
+/* ── KPI GRID ────────────────────────────────────────── */
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:16px}
+.kpi{background:var(--surface);border-radius:var(--r);padding:12px 14px;border:1px solid var(--line)}
+.kpi-label{font-size:9px;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.kpi-value{font-size:20px;font-weight:600;font-family:var(--mono);letter-spacing:-.03em;line-height:1}
+.kpi-delta{font-size:10px;margin-top:4px;font-family:var(--mono)}
+.kpi-delta.up{color:var(--lime)}
+.kpi-delta.dn{color:var(--red)}
+.kpi-delta.nt{color:var(--muted)}
+
+/* ── ALERTS ──────────────────────────────────────────── */
+.alert-stack{display:flex;flex-direction:column;gap:6px}
+.alert{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:11px 13px;border-radius:var(--r);
+  border:1px solid var(--line);background:var(--card);
+}
+.alert.crit{border-color:rgba(240,79,79,.3);background:rgba(240,79,79,.04)}
+.alert.warn{border-color:rgba(240,180,41,.3);background:rgba(240,180,41,.04)}
+.alert.opp {border-color:rgba(184,245,66,.25);background:rgba(184,245,66,.04)}
+.adot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.adot.r{background:var(--red);box-shadow:0 0 6px rgba(240,79,79,.4)}
+.adot.a{background:var(--amber);box-shadow:0 0 6px rgba(240,180,41,.4)}
+.adot.g{background:var(--lime);box-shadow:0 0 6px rgba(184,245,66,.4)}
+.alert-title{font-size:12px;font-weight:500;margin-bottom:2px}
+.alert-body{font-size:11px;color:var(--muted);line-height:1.5}
+.alert-acts{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.aa{
+  padding:3px 10px;border-radius:20px;border:1px solid var(--line-md);
+  background:transparent;color:var(--muted);font-size:10px;
+  transition:all .1s;
+}
+.aa:hover{background:var(--surface);color:var(--text)}
+.aa.pri{background:var(--lime);color:#0d0f10;border-color:var(--lime);font-weight:500}
+.aa.pri:hover{background:var(--lime-dk);border-color:var(--lime-dk)}
+
+/* ── TABLE ───────────────────────────────────────────── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead th{
+  font-family:var(--mono);font-size:9px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted);padding:7px 10px;
+  text-align:left;border-bottom:1px solid var(--line);font-weight:400;
+}
+tbody td{padding:9px 10px;border-bottom:1px solid var(--line);color:var(--text)}
+tbody tr:last-child td{border:none}
+tbody tr:hover td{background:rgba(255,255,255,.02)}
+
+/* ── BADGES ──────────────────────────────────────────── */
+.bdg{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-family:var(--mono)}
+.bdg-g{background:var(--lime-bg);color:var(--lime);border:1px solid rgba(184,245,66,.2)}
+.bdg-r{background:var(--red-bg);color:var(--red);border:1px solid rgba(240,79,79,.2)}
+.bdg-a{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(240,180,41,.2)}
+.bdg-b{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(75,156,245,.2)}
+.bdg-s{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+
+/* ── TWO/THREE COL ───────────────────────────────────── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:600px){.g2,.g3{grid-template-columns:1fr}}
+
+/* ── INFO ROWS ───────────────────────────────────────── */
+.irow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:11px}
+.irow:last-child{border:none}
+.il{color:var(--muted)}
+.iv{font-family:var(--mono);font-weight:500}
+
+/* ── BAR ROWS ────────────────────────────────────────── */
+.brow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.brow:last-child{border:none}
+.brow-name{font-size:11px;width:100px;flex-shrink:0}
+.brow-track{flex:1;height:4px;background:var(--surface);border-radius:2px;overflow:hidden}
+.brow-fill{height:100%;border-radius:2px;transition:width .4s}
+.brow-val{font-size:11px;font-family:var(--mono);color:var(--muted);width:72px;text-align:right;flex-shrink:0}
+
+/* ── FORMS ───────────────────────────────────────────── */
+.flabel{display:block;font-size:10px;font-family:var(--mono);color:var(--muted);margin-bottom:4px;letter-spacing:.04em}
+.finput,.fselect,.ftextarea{
+  width:100%;background:var(--surface);border:1px solid var(--line-md);
+  border-radius:var(--r);color:var(--text);font-family:var(--font);
+  font-size:12px;padding:7px 10px;outline:none;transition:border-color .1s;
+}
+.finput:focus,.fselect:focus,.ftextarea:focus{border-color:var(--lime)}
+.ftextarea{resize:vertical;min-height:72px}
+.fgroup{margin-bottom:10px}
+
+/* ── AI OUTPUT ───────────────────────────────────────── */
+.ai-out{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:12px 14px;font-size:12px;line-height:1.75;
+  color:var(--text);white-space:pre-wrap;margin-top:10px;min-height:56px;
+}
+.ai-out.idle{color:var(--muted);font-style:italic}
+
+/* ── GEN BUTTON ──────────────────────────────────────── */
+.gen-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--lime);color:#0d0f10;border:none;
+  border-radius:var(--r);padding:8px 16px;
+  font-family:var(--font);font-size:12px;font-weight:600;
+  transition:all .12s;
+}
+.gen-btn:hover{background:var(--lime-dk)}
+.gen-btn:active{transform:scale(.97)}
+.gen-btn:disabled{opacity:.4;cursor:not-allowed}
+.gen-btn i{font-size:15px}
+
+/* ── TABS ────────────────────────────────────────────── */
+.tabs{display:flex;gap:2px;padding:3px;background:var(--surface);border-radius:var(--r);width:fit-content;margin-bottom:14px}
+.tab{padding:5px 12px;border-radius:6px;border:none;background:transparent;color:var(--muted);font-size:11px;transition:all .12s}
+.tab:hover{color:var(--text)}
+.tab.on{background:var(--card);color:var(--text);border:1px solid var(--line-md)}
+.subpage{display:none}.subpage.on{display:block}
+
+/* ── BACKLOG ─────────────────────────────────────────── */
+.bl-item{
+  display:flex;align-items:flex-start;gap:9px;
+  padding:10px 12px;border-radius:var(--r);
+  border:1px solid var(--line);background:var(--card);margin-bottom:5px;
+}
+.bl-icon{width:24px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.bl-icon.task{background:var(--blue-bg);color:var(--blue)}
+.bl-icon.brief{background:rgba(168,85,247,.12);color:#c084fc}
+.bl-icon.exp{background:var(--amber-bg);color:var(--amber)}
+.bl-icon.opt{background:var(--red-bg);color:var(--red)}
+.bl-icon.camp{background:var(--lime-bg);color:var(--lime)}
+.bl-title{font-size:11px;font-weight:500;margin-bottom:2px}
+.bl-meta{font-size:10px;color:var(--muted)}
+.bl-right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+
+/* ── SPRINT ──────────────────────────────────────────── */
+.sprint-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.scol{background:var(--surface);border-radius:var(--rl);padding:10px}
+.scol-title{font-size:9px;font-family:var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;margin-bottom:6px;font-size:11px}
+.scard-title{font-weight:500;margin-bottom:3px}
+.scard-meta{font-size:10px;color:var(--muted)}
+
+/* ── CHART ───────────────────────────────────────────── */
+.chart-box{position:relative;height:180px}
+
+/* ── DIVIDER ─────────────────────────────────────────── */
+.div{height:1px;background:var(--line);margin:14px 0}
+
+/* ── TOAST ───────────────────────────────────────────── */
+#toast{
+  position:fixed;bottom:20px;right:20px;
+  background:var(--lime);color:#0d0f10;
+  padding:9px 16px;border-radius:var(--r);
+  font-size:11px;font-weight:500;font-family:var(--mono);
+  transform:translateY(60px);opacity:0;
+  transition:all .25s ease;z-index:999;
+}
+#toast.show{transform:translateY(0);opacity:1}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark"><span>BA</span></div>
+    <div style="display:flex;align-items:baseline;gap:8px">
+      <span class="brand-name">Betinha ADS</span>
+      <span class="brand-beta">BETA</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="date-chip" id="top-date"></span>
+    <div class="live-chip"><span class="pulse"></span>Solomon · ao vivo</div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="body">
+
+<!-- SIDENAV -->
+<nav class="sidenav">
+  <div class="nav-label">Visão geral</div>
+  <button class="nb on" onclick="go('home')" id="n-home"><i class="ti ti-home"></i> Home</button>
+  <button class="nb" onclick="go('daily')" id="n-daily"><i class="ti ti-sun"></i> Briefing Diário <span class="nb-ct red" id="ct-daily">!</span></button>
+
+  <div class="nav-label">Performance</div>
+  <button class="nb" onclick="go('ecom')" id="n-ecom"><i class="ti ti-device-desktop"></i> E-commerce</button>
+  <button class="nb" onclick="go('media')" id="n-media"><i class="ti ti-speakerphone"></i> Mídia Paga</button>
+  <button class="nb" onclick="go('creative')" id="n-creative"><i class="ti ti-photo"></i> Criativos</button>
+
+  <div class="nav-label">Acompanhamento</div>
+  <button class="nb" onclick="go('weekly')" id="n-weekly"><i class="ti ti-calendar-week"></i> Semanal</button>
+  <button class="nb" onclick="go('monthly')" id="n-monthly"><i class="ti ti-calendar-month"></i> Mensal</button>
+
+  <div class="nav-label">Execução</div>
+  <button class="nb" onclick="go('backlog')" id="n-backlog"><i class="ti ti-list-check"></i> Backlog <span class="nb-ct amber" id="ct-backlog">0</span></button>
+  <button class="nb" onclick="go('sprint')" id="n-sprint"><i class="ti ti-rocket"></i> Sprint</button>
+  <button class="nb" onclick="go('ai')" id="n-ai"><i class="ti ti-brain"></i> Agente IA</button>
+</nav>
+
+<!-- CONTENT -->
+<div class="content">
+
+<!-- ══════════════════════════════════════════ HOME -->
+<div class="page on" id="p-home">
+  <div class="pg-title">Ybera · Growth OS</div>
+  <div class="pg-sub">Betinha ADS — Beta · Mídia Paga + E-commerce · dados reais Solomon</div>
+
+  <div class="kgrid">
+    <div class="kpi"><div class="kpi-label">Receita jun</div><div class="kpi-value">R$149k</div><div class="kpi-delta up">↑ jun em curso</div></div>
+    <div class="kpi"><div class="kpi-label">ROAS Solomon</div><div class="kpi-value">5.78x</div><div class="kpi-delta up">↑ vs 4.29x mai</div></div>
+    <div class="kpi"><div class="kpi-label">MER</div><div class="kpi-value">17.3%</div><div class="kpi-delta up">↓ vs 23.3% mai</div></div>
+    <div class="kpi"><div class="kpi-label">Gasto mídia</div><div class="kpi-value">R$25.8k</div><div class="kpi-delta nt">Google+Meta</div></div>
+    <div class="kpi"><div class="kpi-label">CAC</div><div class="kpi-value">R$47</div><div class="kpi-delta up">↓ vs R$62 mai</div></div>
+    <div class="kpi"><div class="kpi-label">Pedidos</div><div class="kpi-value">624</div><div class="kpi-delta nt">aprovados</div></div>
+    <div class="kpi"><div class="kpi-label">Margem liq.</div><div class="kpi-value">72%</div><div class="kpi-delta up">↑ vs 65% mai</div></div>
+    <div class="kpi"><div class="kpi-label">Ticket médio</div><div class="kpi-value">R$240</div><div class="kpi-delta up">↑ vs R$235 mai</div></div>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="sec-label">Receita por canal · jun/26</div>
+      <div class="card">
+        <div class="brow"><div class="brow-name">Google Ads</div><div class="brow-track"><div class="brow-fill" style="width:100%;background:var(--blue)"></div></div><div class="brow-val">R$107.6k · 72%</div></div>
+        <div class="brow"><div class="brow-name">Direto</div><div class="brow-track"><div class="brow-fill" style="width:12%;background:var(--muted)"></div></div><div class="brow-val">R$12.4k · 8%</div></div>
+        <div class="brow"><div class="brow-name">Facebook Ads</div><div class="brow-track"><div class="brow-fill" style="width:20%;background:#a78bfa)"></div></div><div class="brow-val">R$21.2k · 14%</div></div>
+        <div class="brow"><div class="brow-name">Orgânico</div><div class="brow-track"><div class="brow-fill" style="width:5%;background:var(--lime)"></div></div><div class="brow-val">R$5.4k · 4%</div></div>
+        <div class="brow"><div class="brow-name">RD/CRM</div><div class="brow-track"><div class="brow-fill" style="width:3%;background:var(--amber)"></div></div><div class="brow-val">R$2.9k · 2%</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec-label">Alertas ativos</div>
+      <div class="alert-stack">
+        <div class="alert warn">
+          <div class="adot a"></div>
+          <div>
+            <div class="alert-title">🟡 Meta ROAS 3.28x Solomon — atribuição inflada</div>
+            <div class="alert-body">Plataforma mostra 48x. Solomon mostra 3.28x. Decisões baseadas no Meta Manager são incorretas.</div>
+            <div class="alert-acts"><button class="aa pri" onclick="addBL('Calibrar atribuição Meta vs Solomon','task','alta')">+ Backlog</button></div>
+          </div>
+        </div>
+        <div class="alert crit">
+          <div class="adot r"></div>
+          <div>
+            <div class="alert-title">🔴 Retenção 0.04% — LTV = 1 compra</div>
+            <div class="alert-body">Sem motor de pós-compra ativo. 86% da receita depende de aquisição contínua.</div>
+            <div class="alert-acts"><button class="aa pri" onclick="addBL('Implementar fluxo email pós-compra D+1 D+7 D+30','task','urgente')">+ Urgente</button></div>
+          </div>
+        </div>
+        <div class="alert opp">
+          <div class="adot g"></div>
+          <div>
+            <div class="alert-title">🟢 05/jun: ROAS 10x — melhor dia do mês</div>
+            <div class="alert-body">R$28.7k com R$2.9k investido. Investigar o que foi diferente nesse dia para replicar.</div>
+            <div class="alert-acts"><button class="aa pri" onclick="addBL('Investigar fatores do dia 05/jun — ROAS 10x','task','alta')">+ Backlog</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ DAILY -->
+<div class="page" id="p-daily">
+  <div class="pg-title">Briefing Diário</div>
+  <div class="pg-sub" id="daily-date-sub">09 jun 2026 · gerado automaticamente pelo Betinha ADS</div>
+
+  <div class="kgrid">
+    <div class="kpi"><div class="kpi-label">Receita hoje</div><div class="kpi-value">R$12.7k</div><div class="kpi-delta nt">45 pedidos</div></div>
+    <div class="kpi"><div class="kpi-label">ROAS Solomon</div><div class="kpi-value">6.43x</div><div class="kpi-delta up">↑ vs 6.25x ontem</div></div>
+    <div class="kpi"><div class="kpi-label">MER hoje</div><div class="kpi-value">15.6%</div><div class="kpi-delta up">↓ bom</div></div>
+    <div class="kpi"><div class="kpi-label">Gasto hoje</div><div class="kpi-value">R$1.97k</div><div class="kpi-delta nt">parcial</div></div>
+    <div class="kpi"><div class="kpi-label">CAC hoje</div><div class="kpi-value">R$50</div><div class="kpi-delta up">↓ vs R$62 mai</div></div>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="sec-label">Evolução dos últimos 9 dias</div>
+      <div class="card"><div class="chart-box"><canvas id="chart-daily"></canvas></div></div>
+
+      <div class="sec-label">Google vs Meta · hoje</div>
+      <div class="card">
+        <div class="irow"><span class="il">Google — ROAS Solomon</span><span class="iv" style="color:var(--lime)">5.54x</span></div>
+        <div class="irow"><span class="il">Google — CPC / CTR</span><span class="iv">R$0.69 / 3.48%</span></div>
+        <div class="irow"><span class="il">Google — conv/sessão</span><span class="iv">2.20%</span></div>
+        <div class="div"></div>
+        <div class="irow"><span class="il">Meta — ROAS Solomon</span><span class="iv" style="color:var(--amber)">3.28x</span></div>
+        <div class="irow"><span class="il">Meta — CPC / CTR</span><span class="iv">R$0.40 / 2.29%</span></div>
+        <div class="irow"><span class="il">Meta — conv/sessão</span><span class="iv">0.78%</span></div>
+        <div class="irow"><span class="il">Meta — frequência</span><span class="iv">1.63</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec-label">Prioridades de hoje</div>
+      <div class="card">
+        <div class="irow"><span class="il"><span class="bdg bdg-r">1</span> Investigar retenção 0.04%</span><span class="iv" style="color:var(--red)">urgente</span></div>
+        <div class="irow"><span class="il"><span class="bdg bdg-a">2</span> Revisar criativos Meta com ROAS baixo</span><span class="iv" style="color:var(--amber)">hoje</span></div>
+        <div class="irow"><span class="il"><span class="bdg bdg-a">3</span> Avaliar escala Google Shopping</span><span class="iv" style="color:var(--amber)">hoje</span></div>
+        <div class="irow"><span class="il"><span class="bdg bdg-g">4</span> Replicar condições do dia 05/jun</span><span class="iv" style="color:var(--lime)">oportunidade</span></div>
+        <div class="irow"><span class="il"><span class="bdg bdg-g">5</span> Ativar email pós-compra</span><span class="iv" style="color:var(--lime)">48h</span></div>
+      </div>
+
+      <div class="sec-label">Gerar briefing com IA</div>
+      <div class="card">
+        <div class="fgroup">
+          <label class="flabel">Foco do briefing</label>
+          <select class="fselect" id="bf-focus">
+            <option value="geral">Visão geral do dia</option>
+            <option value="midia">Foco em mídia paga</option>
+            <option value="exec">Resumo executivo (CEO)</option>
+            <option value="ops">Gargalos operacionais</option>
+          </select>
+        </div>
+        <button class="gen-btn" onclick="runBriefing()"><i class="ti ti-brain"></i> Gerar briefing</button>
+        <div class="ai-out idle" id="bf-out">Clique em gerar para criar o briefing do dia.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ ECOM -->
+<div class="page" id="p-ecom">
+  <div class="pg-title">E-commerce · Solomon</div>
+  <div class="pg-sub">Ybera-Tray · dados reais · mai–jun 2026</div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="subtab(this,'ec-visao')">Visão geral</button>
+    <button class="tab" onclick="subtab(this,'ec-funil')">Funil</button>
+    <button class="tab" onclick="subtab(this,'ec-produtos')">Produtos</button>
+    <button class="tab" onclick="subtab(this,'ec-retencao')">Retenção</button>
+  </div>
+
+  <div class="subpage on" id="ec-visao">
+    <div class="kgrid">
+      <div class="kpi"><div class="kpi-label">Receita mai</div><div class="kpi-value">R$634k</div><div class="kpi-delta nt">2.701 ped.</div></div>
+      <div class="kpi"><div class="kpi-label">Aprovação</div><div class="kpi-value">78.2%</div><div class="kpi-delta nt">Cartão 83%</div></div>
+      <div class="kpi"><div class="kpi-label">Conversão</div><div class="kpi-value">1.08%</div><div class="kpi-delta nt">249k sessões</div></div>
+      <div class="kpi"><div class="kpi-label">Ticket médio</div><div class="kpi-value">R$235</div><div class="kpi-delta nt">aprovados</div></div>
+      <div class="kpi"><div class="kpi-label">CAC mai</div><div class="kpi-value">R$62</div><div class="kpi-delta nt">Jun: R$47</div></div>
+      <div class="kpi"><div class="kpi-label">Retenção m1</div><div class="kpi-value bad" style="color:var(--red)">0.04%</div><div class="kpi-delta dn">crítico</div></div>
+      <div class="kpi"><div class="kpi-label">Margem</div><div class="kpi-value">65%</div><div class="kpi-delta up">R$412k lucro</div></div>
+      <div class="kpi"><div class="kpi-label">Desconto</div><div class="kpi-value">14.5%</div><div class="kpi-delta nt">R$122k</div></div>
+    </div>
+    <div class="g2">
+      <div>
+        <div class="sec-label">Pagamentos</div>
+        <div class="card">
+          <div class="irow"><span class="il">Cartão de crédito</span><span class="iv">R$421k · 66.4% · aprov. 83%</span></div>
+          <div class="irow"><span class="il">PIX</span><span class="iv">R$213k · 33.6% · aprov. 72%</span></div>
+        </div>
+        <div class="sec-label">Novos vs recorrentes</div>
+        <div class="card">
+          <div class="irow"><span class="il">Novos clientes</span><span class="iv">R$547k <span class="bdg bdg-b">86.3%</span></span></div>
+          <div class="irow"><span class="il">Recorrentes</span><span class="iv">R$87k <span class="bdg bdg-g">13.7%</span></span></div>
+          <div class="irow"><span class="il">Descontos aplicados</span><span class="iv">R$122k (14.5%)</span></div>
+          <div class="irow"><span class="il">Lucro líquido</span><span class="iv">R$412k <span class="bdg bdg-g">65%</span></span></div>
+        </div>
+      </div>
+      <div>
+        <div class="sec-label">Consultar agente E-commerce</div>
+        <div class="card">
+          <textarea class="ftextarea" id="ec-q" placeholder="Ex: Por que a retenção está em 0.04%?"></textarea>
+          <div style="display:flex;gap:5px;margin-top:7px;flex-wrap:wrap">
+            <button class="aa" onclick="setQ('ec-q','Por que a retenção está em 0.04%?')">Retenção</button>
+            <button class="aa" onclick="setQ('ec-q','Qual produto tem melhor margem e conversão?')">Top produto</button>
+            <button class="aa" onclick="setQ('ec-q','Como aumentar a taxa de aprovação acima de 80%?')">Aprovação</button>
+          </div>
+          <button class="gen-btn" style="margin-top:8px" onclick="runQ('ecom','ec-q','ec-ai-out')"><i class="ti ti-brain"></i> Consultar</button>
+          <div class="ai-out idle" id="ec-ai-out">Faça uma pergunta acima.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subpage" id="ec-funil">
+    <div class="sec-label">Funil completo · mai 2026 · 249.827 sessões</div>
+    <div class="card" style="max-width:560px">
+      <div class="brow"><div class="brow-name">Sessões</div><div class="brow-track"><div class="brow-fill" style="width:100%;background:var(--blue)"></div></div><div class="brow-val">249.827 (100%)</div></div>
+      <div class="brow"><div class="brow-name">View Content</div><div class="brow-track"><div class="brow-fill" style="width:50.5%;background:var(--blue)"></div></div><div class="brow-val">126.193 (50%)</div></div>
+      <div class="brow"><div class="brow-name" style="color:var(--amber)">Add to Cart ⚠</div><div class="brow-track"><div class="brow-fill" style="width:5.4%;background:var(--amber)"></div></div><div class="brow-val">13.442 (5.4%)</div></div>
+      <div class="brow"><div class="brow-name">Checkout</div><div class="brow-track"><div class="brow-fill" style="width:2.5%;background:var(--amber)"></div></div><div class="brow-val">6.360 (2.5%)</div></div>
+      <div class="brow"><div class="brow-name" style="color:var(--red)">Add Cust. Info 🔴</div><div class="brow-track"><div class="brow-fill" style="width:0.1%;background:var(--red)"></div></div><div class="brow-val">0 (0%) BUG</div></div>
+      <div class="brow"><div class="brow-name" style="color:var(--lime)">Compras ✓</div><div class="brow-track"><div class="brow-fill" style="width:1.1%;background:var(--lime)"></div></div><div class="brow-val">2.701 (1.1%)</div></div>
+    </div>
+    <div class="alert crit" style="margin-top:10px;max-width:560px">
+      <div class="adot r"></div>
+      <div>
+        <div class="alert-title">🔴 Add Customer Info com 0 eventos — possível bug de pixel</div>
+        <div class="alert-body">Etapa sem rastreamento impede visibilidade completa do funil. Verificar integração do pixel na plataforma Tray.</div>
+        <div class="alert-acts"><button class="aa pri" onclick="addBL('Corrigir pixel Add Customer Info — Tray','task','urgente')">+ Urgente</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subpage" id="ec-produtos">
+    <div class="sec-label">Top 10 produtos · mai 2026</div>
+    <div class="card tbl-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Produto</th><th>Receita</th><th>Qtd</th><th>Ticket</th><th>Conv%</th><th>Lucro</th></tr></thead>
+        <tbody>
+          <tr><td style="font-family:var(--mono);color:var(--muted)">1</td><td>Soro Vello Alfa-lactobaby 90ml</td><td style="font-family:var(--mono)">R$92.9k</td><td>480</td><td>R$193</td><td><span class="bdg bdg-g">4.1%</span></td><td>R$63.5k</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--muted)">2</td><td>Escova Progressiva 150g</td><td style="font-family:var(--mono)">R$84.7k</td><td>978</td><td>R$87</td><td><span class="bdg bdg-a">2.8%</span></td><td>R$76.4k</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--muted)">3</td><td>Escova Progressiva 500g</td><td style="font-family:var(--mono)">R$77.4k</td><td>265</td><td>R$292</td><td><span class="bdg bdg-a">1.5%</span></td><td>R$73.7k</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--muted)">4</td><td>Escova Progressiva 1Kg</td><td style="font-family:var(--mono)">R$58.6k</td><td>139</td><td>R$422</td><td><span class="bdg bdg-a">2.3%</span></td><td>R$54.4k</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--muted)">5</td><td>Escova Progressiva 300g</td><td style="font-family:var(--mono)">R$41.2k</td><td>189</td><td>R$218</td><td><span class="bdg bdg-a">1.9%</span></td><td>R$39.2k</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--muted)">6</td><td>Kit Escova Baby 300g</td><td style="font-family:var(--mono)">R$37.8k</td><td>107</td><td>R$353</td><td><span class="bdg bdg-r">1.0%</span></td><td>R$37.8k</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--muted)">7</td><td>Kit Escova Progressiva 500g</td><td style="font-family:var(--mono)">R$17.4k</td><td>71</td><td>R$245</td><td><span class="bdg bdg-a">1.8%</span></td><td>R$17.4k</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--muted)">8</td><td>Kit Cronograma Cuidados Prof.</td><td style="font-family:var(--mono)">R$17.2k</td><td>113</td><td>R$152</td><td><span class="bdg bdg-r">1.0%</span></td><td>R$13.6k</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--muted)">9</td><td>Kit 90 Cápsulas + Tônico</td><td style="font-family:var(--mono)">R$16.2k</td><td>71</td><td>R$228</td><td><span class="bdg bdg-g">3.0%</span></td><td>R$14.2k</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--muted)">10</td><td>Óleo de Mirra Reparador 15ml</td><td style="font-family:var(--mono)">R$14.5k</td><td>235</td><td>R$62</td><td><span class="bdg bdg-a">2.2%</span></td><td>R$11.8k</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="subpage" id="ec-retencao">
+    <div class="kgrid" style="margin-bottom:14px">
+      <div class="kpi"><div class="kpi-label">Retenção m1</div><div class="kpi-value" style="color:var(--red)">0.04%</div><div class="kpi-delta dn">crítico</div></div>
+      <div class="kpi"><div class="kpi-label">Benchmark beleza</div><div class="kpi-value">15–25%</div><div class="kpi-delta nt">referência</div></div>
+      <div class="kpi"><div class="kpi-label">CAC mai</div><div class="kpi-value">R$59</div><div class="kpi-delta nt">Jun: R$67</div></div>
+      <div class="kpi"><div class="kpi-label">LTV estimado</div><div class="kpi-value">R$240</div><div class="kpi-delta dn">≈ 1 compra</div></div>
+    </div>
+    <div class="alert crit">
+      <div class="adot r"></div>
+      <div>
+        <div class="alert-title">🔴 LTV ≈ CAC — operação sem margem de retenção</div>
+        <div class="alert-body">De 2.440 novos clientes em maio, 1 voltou no mês seguinte. A operação está 100% dependente de aquisição constante. Sem CRM ativo ou fluxo de pós-compra, cada cliente conquistado é perdido após a 1ª compra.</div>
+        <div class="alert-acts">
+          <button class="aa pri" onclick="addBL('Implementar fluxo email pós-compra D+1 D+7 D+30','task','urgente')">+ Urgente</button>
+          <button class="aa" onclick="addBL('Experimento: cross-sell pós-compra Escova → Kit Manutenção','exp','alta')">+ Experimento</button>
+        </div>
+      </div>
+    </div>
+    <div class="sec-label">Top produtos por recompra</div>
+    <div class="card" style="max-width:560px">
+      <div class="brow"><div class="brow-name" style="font-size:10px">Combo Isotônico+Coco</div><div class="brow-track"><div class="brow-fill" style="width:100%;background:var(--lime)"></div></div><div class="brow-val">16.7%</div></div>
+      <div class="brow"><div class="brow-name" style="font-size:10px">Combo Antiqueda+Cáps.</div><div class="brow-track"><div class="brow-fill" style="width:96%;background:var(--lime)"></div></div><div class="brow-val">16.1%</div></div>
+      <div class="brow"><div class="brow-name" style="font-size:10px">Kit Loiro Perfeito</div><div class="brow-track"><div class="brow-fill" style="width:81%;background:var(--lime-dk)"></div></div><div class="brow-val">13.5%</div></div>
+      <div class="brow"><div class="brow-name" style="font-size:10px">Protetor Térmico C360</div><div class="brow-track"><div class="brow-fill" style="width:68%;background:var(--amber)"></div></div><div class="brow-val">11.4%</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ MEDIA -->
+<div class="page" id="p-media">
+  <div class="pg-title">Mídia Paga</div>
+  <div class="pg-sub">Google Ads + Meta Ads · dados reais Solomon · jun 2026</div>
+
+  <div class="kgrid">
+    <div class="kpi"><div class="kpi-label">Google ROAS</div><div class="kpi-value" style="color:var(--lime)">5.54x</div><div class="kpi-delta nt">Solomon</div></div>
+    <div class="kpi"><div class="kpi-label">Google CPC</div><div class="kpi-value">R$0.69</div><div class="kpi-delta up">↓ vs R$0.86 mai</div></div>
+    <div class="kpi"><div class="kpi-label">Google CTR</div><div class="kpi-value">3.48%</div><div class="kpi-delta nt">808k impr.</div></div>
+    <div class="kpi"><div class="kpi-label">Meta ROAS</div><div class="kpi-value" style="color:var(--amber)">3.28x</div><div class="kpi-delta nt">Solomon</div></div>
+    <div class="kpi"><div class="kpi-label">Meta CPC</div><div class="kpi-value">R$0.40</div><div class="kpi-delta nt">703k impr.</div></div>
+    <div class="kpi"><div class="kpi-label">Meta freq.</div><div class="kpi-value">1.63</div><div class="kpi-delta nt">431k reach</div></div>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="sec-label">Comparativo Solomon · jun 2026</div>
+      <div class="card">
+        <div class="irow"><span class="il">Google — gasto</span><span class="iv">R$19.420</span></div>
+        <div class="irow"><span class="il">Google — receita Solomon</span><span class="iv">R$107.635</span></div>
+        <div class="irow"><span class="il">Google — ROAS Solomon</span><span class="iv" style="color:var(--lime)">5.54x</span></div>
+        <div class="irow"><span class="il">Google — CPA</span><span class="iv">R$43.74</span></div>
+        <div class="irow"><span class="il">Google — conv/sessão</span><span class="iv">2.20%</span></div>
+        <div class="div"></div>
+        <div class="irow"><span class="il">Meta — gasto (c/ imposto)</span><span class="iv">R$6.443</span></div>
+        <div class="irow"><span class="il">Meta — receita Solomon</span><span class="iv">R$21.161</span></div>
+        <div class="irow"><span class="il">Meta — ROAS Solomon</span><span class="iv" style="color:var(--amber)">3.28x</span></div>
+        <div class="irow"><span class="il">Meta — ROAS plataforma ⚠</span><span class="iv" style="color:var(--red)">48.29x</span></div>
+        <div class="irow"><span class="il">Meta — conv/sessão</span><span class="iv">0.78%</span></div>
+      </div>
+
+      <div class="alert warn" style="margin-top:8px">
+        <div class="adot a"></div>
+        <div>
+          <div class="alert-title">⚠ Meta plataforma 48x vs Solomon 3.28x</div>
+          <div class="alert-body">Divergência de 14x. Meta está atribuindo a si conversões de outros canais. Usar sempre o ROAS Solomon para decisões.</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-label">Consultar agente Mídia</div>
+      <div class="card">
+        <textarea class="ftextarea" id="media-q" placeholder="Ex: Onde devo aumentar budget hoje?"></textarea>
+        <div style="display:flex;gap:5px;margin-top:7px;flex-wrap:wrap">
+          <button class="aa" onclick="setQ('media-q','Onde devo aumentar investimento hoje?')">Onde escalar</button>
+          <button class="aa" onclick="setQ('media-q','Por que o ROAS Meta é 48x na plataforma e 3.28x no Solomon?')">Atribuição Meta</button>
+          <button class="aa" onclick="setQ('media-q','Qual o mix ideal de budget entre Google e Meta para maximizar ROAS?')">Mix ideal</button>
+        </div>
+        <button class="gen-btn" style="margin-top:8px" onclick="runQ('media','media-q','media-ai-out')"><i class="ti ti-brain"></i> Analisar</button>
+        <div class="ai-out idle" id="media-ai-out">Faça uma pergunta acima.</div>
+      </div>
+
+      <div class="sec-label">Evolução diária ROAS Solomon</div>
+      <div class="card"><div class="chart-box"><canvas id="chart-roas"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ CREATIVE -->
+<div class="page" id="p-creative">
+  <div class="pg-title">Criativos</div>
+  <div class="pg-sub">Meta Ads · portfólio ativo · diagnóstico + geração</div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="subtab(this,'cr-status')">Status</button>
+    <button class="tab" onclick="subtab(this,'cr-brief')">Brief Generator</button>
+    <button class="tab" onclick="subtab(this,'cr-copy')">Ad Copy</button>
+  </div>
+
+  <div class="subpage on" id="cr-status">
+    <div class="kgrid">
+      <div class="kpi"><div class="kpi-label">Ativos</div><div class="kpi-value">10</div><div class="kpi-delta nt">Meta</div></div>
+      <div class="kpi"><div class="kpi-label">ROAS > 2x</div><div class="kpi-value" style="color:var(--lime)">2</div><div class="kpi-delta nt">de 10</div></div>
+      <div class="kpi"><div class="kpi-label">ROAS 0x</div><div class="kpi-value" style="color:var(--red)">7</div><div class="kpi-delta dn">pausar</div></div>
+      <div class="kpi"><div class="kpi-label">Hook rate</div><div class="kpi-value" style="color:var(--red)">1.84%</div><div class="kpi-delta dn">meta: 3%+</div></div>
+      <div class="kpi"><div class="kpi-label">Dias s/ novo</div><div class="kpi-value" style="color:var(--amber)">25</div><div class="kpi-delta dn">desde 15/mai</div></div>
+    </div>
+    <div class="sec-label">Portfólio ativo</div>
+    <div class="card tbl-wrap">
+      <table>
+        <thead><tr><th>Criativo</th><th>Tipo</th><th>ROAS Solomon</th><th>Gasto</th><th>Freq.</th><th>Status</th><th>Ação</th></tr></thead>
+        <tbody>
+          <tr><td>me mimei</td><td><span class="bdg bdg-b">imagem</span></td><td style="font-family:var(--mono);color:var(--lime)">3.15x</td><td>R$400</td><td>1.38</td><td><span class="bdg bdg-g">escalar</span></td><td><button class="aa" onclick="addBL('Criar 2 variações do me mimei','brief','alta')">+ variação</button></td></tr>
+          <tr><td>todos produtos generico</td><td><span class="bdg bdg-s">catálogo</span></td><td style="font-family:var(--mono);color:var(--amber)">2.72x</td><td>R$274</td><td>2.09</td><td><span class="bdg bdg-a">monitorar</span></td><td><button class="aa" onclick="addBL('Segmentar catálogo Meta por linha','opt','media')">segmentar</button></td></tr>
+          <tr><td>progressiva mais vendida</td><td><span class="bdg bdg-a">vídeo UGC</span></td><td style="font-family:var(--mono);color:var(--red)">0x</td><td>R$404</td><td>1.51</td><td><span class="bdg bdg-r">pausar</span></td><td><button class="aa" onclick="addBL('Regravar UGC sem mencionar incêndio','brief','alta')">regravar</button></td></tr>
+          <tr><td>Flexivel progressiva</td><td><span class="bdg bdg-a">vídeo</span></td><td style="font-family:var(--mono);color:var(--red)">0x</td><td>R$209</td><td>2.71</td><td><span class="bdg bdg-r">pausar</span></td><td><button class="aa" onclick="addBL('Pausar Flexivel progressiva — ROAS 0x','task','alta')">pausar</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="subpage" id="cr-brief">
+    <div class="g2">
+      <div>
+        <div class="sec-label">Parâmetros do brief</div>
+        <div class="card">
+          <div class="fgroup"><label class="flabel">Produto</label>
+            <select class="fselect" id="bg-prod"><option>Escova Progressiva Fashion Gold 150g</option><option>Soro Vello Alfa-lactobaby 90ml</option><option>Kit Antiqueda + Cápsulas</option><option>Protetor Térmico C360 90ml</option><option>Óleo de Mirra Reparador 15ml</option></select>
+          </div>
+          <div class="fgroup"><label class="flabel">Objetivo</label>
+            <select class="fselect" id="bg-obj"><option>Conversão direta</option><option>Reativação de clientes</option><option>Cross-sell pós-compra</option><option>Teste de novo ângulo</option></select>
+          </div>
+          <div class="fgroup"><label class="flabel">Formato</label>
+            <select class="fselect" id="bg-fmt"><option>Vídeo UGC 15–30s</option><option>Imagem estática</option><option>Carrossel</option><option>Reels / Story vertical</option></select>
+          </div>
+          <div class="fgroup"><label class="flabel">Contexto / problema a resolver</label>
+            <textarea class="ftextarea" id="bg-ctx" placeholder="Ex: criativo anterior ROAS 0x por mencionar incêndio..."></textarea>
+          </div>
+          <button class="gen-btn" onclick="genBrief()"><i class="ti ti-brain"></i> Gerar brief completo</button>
+        </div>
+      </div>
+      <div>
+        <div class="sec-label">Brief gerado</div>
+        <div class="ai-out idle" id="brief-out">Preencha e clique em gerar.</div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button class="aa pri" onclick="addBL('Brief: '+document.getElementById('bg-prod').value,'brief','alta')">+ Backlog</button>
+          <button class="aa" onclick="document.querySelector('[onclick=\'subtab(this,\\\'cr-copy\\\')\']').click()">→ Gerar copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subpage" id="cr-copy">
+    <div class="g2">
+      <div>
+        <div class="sec-label">Parâmetros</div>
+        <div class="card">
+          <div class="fgroup"><label class="flabel">Produto</label>
+            <select class="fselect" id="cg-prod"><option>Escova Progressiva 150g — R$94,90</option><option>Soro Vello 90ml — R$193</option><option>Kit Antiqueda + Cápsulas</option></select>
+          </div>
+          <div class="fgroup"><label class="flabel">Tom</label>
+            <select class="fselect" id="cg-tom"><option>Urgência + oferta</option><option>Transformação emocional</option><option>Prova social / autoridade</option><option>Educacional / dica</option></select>
+          </div>
+          <div class="fgroup"><label class="flabel">Canal</label>
+            <select class="fselect" id="cg-ch"><option>Meta Ads (feed)</option><option>Meta Ads (reels/story)</option><option>Google Ads (search)</option></select>
+          </div>
+          <div class="fgroup"><label class="flabel">Variações</label>
+            <select class="fselect" id="cg-n"><option value="3">3 variações</option><option value="5">5 variações</option></select>
+          </div>
+          <button class="gen-btn" onclick="genCopy()"><i class="ti ti-brain"></i> Gerar copies</button>
+        </div>
+      </div>
+      <div>
+        <div class="sec-label">Copies gerados</div>
+        <div class="ai-out idle" id="copy-out">Configure e clique em gerar.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ WEEKLY -->
+<div class="page" id="p-weekly">
+  <div class="pg-title">Acompanhamento Semanal</div>
+  <div class="pg-sub">Semana de 01–09 jun 2026 · dados reais Solomon</div>
+
+  <div class="kgrid">
+    <div class="kpi"><div class="kpi-label">Receita sem.</div><div class="kpi-value">R$149k</div><div class="kpi-delta nt">9 dias jun</div></div>
+    <div class="kpi"><div class="kpi-label">ROAS médio</div><div class="kpi-value">5.78x</div><div class="kpi-delta up">↑ vs 4.27x mai</div></div>
+    <div class="kpi"><div class="kpi-label">Melhor dia</div><div class="kpi-value">05/jun</div><div class="kpi-delta up">ROAS 10x</div></div>
+    <div class="kpi"><div class="kpi-label">Pior dia</div><div class="kpi-value">02/jun</div><div class="kpi-delta dn">ROAS 3.17x</div></div>
+    <div class="kpi"><div class="kpi-label">MER médio</div><div class="kpi-value">17.3%</div><div class="kpi-delta up">↓ vs 23.3%</div></div>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="sec-label">Evolução diária · 01–09 jun</div>
+      <div class="card"><div class="chart-box" style="height:200px"><canvas id="chart-week"></canvas></div></div>
+
+      <div class="sec-label">Padrão por dia da semana</div>
+      <div class="card">
+        <div class="irow"><span class="il">Quinta 05/jun</span><span class="iv" style="color:var(--lime)">R$28.7k · ROAS 10x</span></div>
+        <div class="irow"><span class="il">Sexta 06/jun</span><span class="iv" style="color:var(--lime)">R$23.7k · ROAS 8x</span></div>
+        <div class="irow"><span class="il">Sáb 07/jun</span><span class="iv">R$20k · ROAS 6.2x</span></div>
+        <div class="irow"><span class="il">Dom 08/jun</span><span class="iv">R$20.5k · ROAS 6.3x</span></div>
+        <div class="irow"><span class="il">Seg 09/jun</span><span class="iv">R$12.7k · ROAS 6.4x</span></div>
+        <div class="irow"><span class="il">Seg 01/jun</span><span class="iv" style="color:var(--muted)">R$10.5k · ROAS 3.25x</span></div>
+        <div class="irow"><span class="il">Ter 02/jun</span><span class="iv" style="color:var(--muted)">R$8.7k · ROAS 3.17x</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec-label">Análise semanal com IA</div>
+      <div class="card">
+        <textarea class="ftextarea" id="week-q" placeholder="Ex: O que explica o ROAS 10x no dia 05/jun?"></textarea>
+        <div style="display:flex;gap:5px;margin-top:7px;flex-wrap:wrap">
+          <button class="aa" onclick="setQ('week-q','O que explica o ROAS 10x no dia 05/jun e como replicar?')">Replicar 05/jun</button>
+          <button class="aa" onclick="setQ('week-q','Qual a tendência do ROAS nessa semana vs maio?')">Tendência</button>
+          <button class="aa" onclick="setQ('week-q','Quais ações devo tomar para manter o ROAS acima de 5x?')">Manter ROAS</button>
+        </div>
+        <button class="gen-btn" style="margin-top:8px" onclick="runQ('growth','week-q','week-ai-out')"><i class="ti ti-brain"></i> Analisar semana</button>
+        <div class="ai-out idle" id="week-ai-out">Faça uma pergunta acima.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ MONTHLY -->
+<div class="page" id="p-monthly">
+  <div class="pg-title">Acompanhamento Mensal</div>
+  <div class="pg-sub">Maio 2026 · dados reais Solomon · fechamento</div>
+
+  <div class="kgrid">
+    <div class="kpi"><div class="kpi-label">Receita mai</div><div class="kpi-value">R$634k</div><div class="kpi-delta nt">faturamento</div></div>
+    <div class="kpi"><div class="kpi-label">Investimento</div><div class="kpi-value">R$148k</div><div class="kpi-delta nt">Google+Meta</div></div>
+    <div class="kpi"><div class="kpi-label">ROAS Solomon</div><div class="kpi-value">4.29x</div><div class="kpi-delta nt">MER 23.3%</div></div>
+    <div class="kpi"><div class="kpi-label">Margem liq.</div><div class="kpi-value">65%</div><div class="kpi-delta nt">R$412k</div></div>
+    <div class="kpi"><div class="kpi-label">Novos clientes</div><div class="kpi-value">2.440</div><div class="kpi-delta nt">CAC R$59</div></div>
+    <div class="kpi"><div class="kpi-label">Retenção m1</div><div class="kpi-value" style="color:var(--red)">0.04%</div><div class="kpi-delta dn">crítico</div></div>
+    <div class="kpi"><div class="kpi-label">Descontos</div><div class="kpi-value">R$122k</div><div class="kpi-delta nt">14.5% receita</div></div>
+    <div class="kpi"><div class="kpi-label">Sessões</div><div class="kpi-value">249k</div><div class="kpi-delta nt">conv 1.08%</div></div>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="sec-label">Canais · mai 2026</div>
+      <div class="card">
+        <div class="irow"><span class="il">Google — receita / ROAS</span><span class="iv">R$423k · <span style="color:var(--lime)">3.90x</span></span></div>
+        <div class="irow"><span class="il">Meta — receita / ROAS</span><span class="iv">R$119k · <span style="color:var(--amber)">3.05x</span></span></div>
+        <div class="irow"><span class="il">Direto</span><span class="iv">R$43k</span></div>
+        <div class="irow"><span class="il">RD/CRM</span><span class="iv">R$27k</span></div>
+        <div class="irow"><span class="il">Orgânico/Social</span><span class="iv">R$18k</span></div>
+      </div>
+      <div class="sec-label">Cohort mai/26</div>
+      <div class="card">
+        <div class="irow"><span class="il">Novos clientes</span><span class="iv">2.440</span></div>
+        <div class="irow"><span class="il">CAC mai</span><span class="iv">R$59</span></div>
+        <div class="irow"><span class="il">Retenção mês 1</span><span class="iv" style="color:var(--red)">0.04%</span></div>
+        <div class="irow"><span class="il">Receita safra</span><span class="iv">R$586k</span></div>
+        <div class="irow"><span class="il">Benchmark beleza m1</span><span class="iv">15–25%</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec-label">Relatório mensal com IA</div>
+      <div class="card">
+        <div class="fgroup"><label class="flabel">Tipo de relatório</label>
+          <select class="fselect" id="mo-type">
+            <option value="exec">Resumo executivo</option>
+            <option value="midia">Análise de mídia paga</option>
+            <option value="retencao">Diagnóstico de retenção</option>
+            <option value="oport">Oportunidades e próximos passos</option>
+          </select>
+        </div>
+        <button class="gen-btn" onclick="genMonthly()"><i class="ti ti-brain"></i> Gerar relatório</button>
+        <div class="ai-out idle" id="mo-out">Selecione o tipo e clique em gerar.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ BACKLOG -->
+<div class="page" id="p-backlog">
+  <div class="pg-title">Growth Backlog</div>
+  <div class="pg-sub">Tarefas, experimentos e otimizações detectados pelo sistema</div>
+  <div class="kgrid" style="margin-bottom:12px">
+    <div class="kpi"><div class="kpi-label">Total</div><div class="kpi-value" id="bl-tot">0</div></div>
+    <div class="kpi"><div class="kpi-label">Urgente/Alta</div><div class="kpi-value bad" id="bl-hi" style="color:var(--red)">0</div></div>
+    <div class="kpi"><div class="kpi-label">Tarefas</div><div class="kpi-value" id="bl-tk">0</div></div>
+    <div class="kpi"><div class="kpi-label">Experimentos</div><div class="kpi-value" id="bl-ex">0</div></div>
+  </div>
+  <div style="display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap">
+    <button class="aa" onclick="filterBL('all')">Todos</button>
+    <button class="aa" onclick="filterBL('task')">Tarefas</button>
+    <button class="aa" onclick="filterBL('brief')">Briefs</button>
+    <button class="aa" onclick="filterBL('exp')">Experimentos</button>
+    <button class="aa" onclick="filterBL('opt')">Otimizações</button>
+    <button class="aa" onclick="filterBL('camp')">Campanhas</button>
+  </div>
+  <div id="bl-list"></div>
+  <div class="sec-label">Adicionar manualmente</div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 110px 110px 36px;gap:8px;align-items:end">
+      <div><label class="flabel">Descrição</label><input type="text" class="finput" id="bl-manual" placeholder="Descreva a tarefa"/></div>
+      <div><label class="flabel">Tipo</label><select class="fselect" id="bl-mtype"><option value="task">Tarefa</option><option value="brief">Brief</option><option value="exp">Experimento</option><option value="opt">Otimização</option><option value="camp">Campanha</option></select></div>
+      <div><label class="flabel">Prioridade</label><select class="fselect" id="bl-mprio"><option value="urgente">Urgente</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select></div>
+      <button class="gen-btn" style="height:32px;padding:0 10px" onclick="addManual()"><i class="ti ti-plus"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ SPRINT -->
+<div class="page" id="p-sprint">
+  <div class="pg-title">Sprint Planning</div>
+  <div class="pg-sub">Semana 24 · 09–15 jun 2026</div>
+  <div class="kgrid" style="margin-bottom:12px">
+    <div class="kpi"><div class="kpi-label">A fazer</div><div class="kpi-value" id="sp-todo">0</div></div>
+    <div class="kpi"><div class="kpi-label">Em progresso</div><div class="kpi-value" id="sp-doing">0</div></div>
+    <div class="kpi"><div class="kpi-label">Concluído</div><div class="kpi-value good" id="sp-done" style="color:var(--lime)">2</div></div>
+    <div class="kpi"><div class="kpi-label">Velocidade</div><div class="kpi-value">4.2</div><div class="kpi-delta nt">itens/sem</div></div>
+  </div>
+  <div style="margin-bottom:10px">
+    <button class="gen-btn" onclick="moveTopSprint()"><i class="ti ti-arrow-right"></i> Mover top prioridades para o sprint</button>
+  </div>
+  <div class="sprint-cols" id="sp-board">
+    <div class="scol"><div class="scol-title">A fazer</div><div id="sp-col-todo"></div></div>
+    <div class="scol"><div class="scol-title">Em progresso</div><div id="sp-col-doing"></div></div>
+    <div class="scol"><div class="scol-title">Concluído</div>
+      <div id="sp-col-done">
+        <div class="scard"><div class="scard-title">Análise cohort retenção mai/26</div><div class="scard-meta">concluído · 02/jun</div></div>
+        <div class="scard"><div class="scard-title">Dashboard ROAS semanal</div><div class="scard-meta">concluído · 05/jun</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ AI -->
+<div class="page" id="p-ai">
+  <div class="pg-title">Agente IA</div>
+  <div class="pg-sub">4 especialistas · contexto real Solomon · jun 2026</div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:14px">
+    <div class="kpi" id="ag-media" onclick="selectAgent('media')" style="cursor:pointer;border:1px solid var(--line)">
+      <div style="font-size:16px;margin-bottom:6px">📡</div>
+      <div style="font-size:11px;font-weight:500">Media Analyst</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:2px">Google · Meta</div>
+    </div>
+    <div class="kpi" id="ag-ecom" onclick="selectAgent('ecom')" style="cursor:pointer;border:1px solid var(--line)">
+      <div style="font-size:16px;margin-bottom:6px">🛒</div>
+      <div style="font-size:11px;font-weight:500">E-commerce</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:2px">Solomon · funil</div>
+    </div>
+    <div class="kpi" id="ag-creative" onclick="selectAgent('creative')" style="cursor:pointer;border:1px solid var(--line)">
+      <div style="font-size:16px;margin-bottom:6px">🎨</div>
+      <div style="font-size:11px;font-weight:500">Creative Analyst</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:2px">Criativos · hooks</div>
+    </div>
+    <div class="kpi on" id="ag-growth" onclick="selectAgent('growth')" style="cursor:pointer;border:1px solid rgba(184,245,66,.3);background:var(--lime-bg)">
+      <div style="font-size:16px;margin-bottom:6px">📈</div>
+      <div style="font-size:11px;font-weight:500;color:var(--lime)">Growth Strategist</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:2px">Visão executiva</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)">
+      <span style="font-size:13px">🧠</span>
+      <span style="font-size:12px;font-weight:500;color:var(--lime)" id="ai-agent-label">Growth Strategist</span>
+      <span style="font-size:10px;font-family:var(--mono);color:var(--muted);margin-left:auto" id="ai-status">pronto</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px" id="ai-shortcuts">
+      <button class="aa" onclick="setQ('ai-q','Quais as 3 ações de maior impacto esta semana?')">Top 3 ações</button>
+      <button class="aa" onclick="setQ('ai-q','O que explica o ROAS 10x no dia 05/jun?')">ROAS 10x</button>
+      <button class="aa" onclick="setQ('ai-q','Qual o maior risco operacional agora?')">Maior risco</button>
+      <button class="aa" onclick="setQ('ai-q','Como aumentar a retenção de 0.04% para 15% em 90 dias?')">Plano retenção</button>
+    </div>
+    <textarea class="ftextarea" id="ai-q" placeholder="Pergunte qualquer coisa sobre a operação..."></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="gen-btn" onclick="runAI()"><i class="ti ti-send"></i> Analisar</button>
+    </div>
+    <div class="ai-out idle" id="ai-out">Selecione um agente e faça uma pergunta.</div>
+  </div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /body -->
+</div><!-- /shell -->
+
+<div id="toast"></div>
+
+<script>
+// ── DATA ────────────────────────────────────────────────────
+const dias = ['01/jun','02/jun','03/jun','04/jun','05/jun','06/jun','07/jun','08/jun','09/jun'];
+const rec   = [10461,8664,11516,13249,28734,23720,20018,20479,12655];
+const roas  = [3.25,3.17,4.29,4.51,10.0,8.08,6.18,6.25,6.43];
+const mer   = [30.73,31.53,23.32,22.18,10.0,12.38,16.19,16.01,15.56];
+
+// ── CHARTS ──────────────────────────────────────────────────
+function mkChart(id, labels, datasets, opts={}) {
+  const c = document.getElementById(id);
+  if(!c) return;
+  const gc = 'rgba(255,255,255,0.05)', tc = 'rgba(255,255,255,0.3)';
+  new Chart(c, { type:'bar', data:{labels, datasets},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+(ctx.dataset.prefix||'')+ctx.raw+(ctx.dataset.suffix||'')}}},
+    scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:9},maxRotation:0}},y:{grid:{color:gc},ticks:{color:tc,font:{size:9},...(opts.yTick||{})}},...(opts.y2?{y2:{position:'right',grid:{display:false},ticks:{color:tc,font:{size:9},...(opts.y2Tick||{})}}}:{})}},...opts.extra}});
+}
+
+setTimeout(()=>{
+  mkChart('chart-daily', dias,
+    [{type:'bar',label:'Receita',data:rec,backgroundColor:rec.map((_,i)=>i===4?'rgba(184,245,66,.8)':'rgba(75,156,245,.5)'),borderRadius:3,prefix:'R$',yAxisID:'y'},
+     {type:'line',label:'ROAS',data:roas,borderColor:'rgba(184,245,66,.7)',backgroundColor:'transparent',borderWidth:1.5,pointRadius:2,tension:.3,yAxisID:'y2',suffix:'x'}],
+    {y2:true,y2Tick:{callback:v=>v+'x'},yTick:{callback:v=>'R$'+(v/1000).toFixed(0)+'k'}});
+
+  mkChart('chart-roas', dias,
+    [{type:'line',label:'ROAS',data:roas,borderColor:'#b8f542',backgroundColor:'rgba(184,245,66,.1)',borderWidth:2,pointRadius:3,tension:.3,fill:true,suffix:'x'},
+     {type:'line',label:'MER',data:mer,borderColor:'rgba(240,180,41,.6)',backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,tension:.3,borderDash:[4,3],suffix:'%'}],
+    {extra:{type:'line'}});
+
+  mkChart('chart-week', dias, [{label:'Receita',data:rec,backgroundColor:rec.map((_,i)=>i===4?'rgba(184,245,66,.85)':i===1?'rgba(240,79,79,.5)':'rgba(75,156,245,.5)'),borderRadius:3,prefix:'R$'}],
+    {yTick:{callback:v=>'R$'+(v/1000).toFixed(0)+'k'}});
+}, 200);
+
+// ── NAV ─────────────────────────────────────────────────────
+function go(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('p-'+id)?.classList.add('on');
+  document.getElementById('n-'+id)?.classList.add('on');
+  if(id==='backlog') renderBL();
+  if(id==='sprint') renderSprint();
+}
+
+function subtab(el, id) {
+  const parent = el.closest('.page') || el.closest('.tabs').parentElement;
+  parent.querySelectorAll('.subpage').forEach(s=>s.classList.remove('on'));
+  el.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById(id)?.classList.add('on');
+  el.classList.add('on');
+}
+
+// ── BACKLOG ──────────────────────────────────────────────────
+const BL = [];
+let blFilter = 'all';
+const BL_ICON = {task:'ti-check',brief:'ti-file-text',exp:'ti-flask',opt:'ti-settings',camp:'ti-speakerphone'};
+const BL_LABEL = {task:'Tarefa',brief:'Brief',exp:'Experimento',opt:'Otimização',camp:'Campanha'};
+const BL_PRIO_COL = {urgente:'bdg-r',alta:'bdg-a',media:'bdg-b',baixa:'bdg-s'};
+
+function addBL(title, type, prio, src='AI') {
+  BL.unshift({id:Date.now(),title,type,prio,src,sprint:'todo'});
+  updateBLBadge();
+  renderBL();
+  renderSprint();
+  toast('"'+title.slice(0,42)+'" → backlog');
+}
+
+function addManual() {
+  const t = document.getElementById('bl-manual').value.trim();
+  if(!t) return;
+  addBL(t, document.getElementById('bl-mtype').value, document.getElementById('bl-mprio').value, 'Manual');
+  document.getElementById('bl-manual').value='';
+}
+
+function updateBLBadge() {
+  const hi = BL.filter(i=>i.prio==='urgente'||i.prio==='alta').length;
+  document.getElementById('bl-tot').textContent = BL.length;
+  document.getElementById('bl-hi').textContent  = hi;
+  document.getElementById('bl-tk').textContent  = BL.filter(i=>i.type==='task').length;
+  document.getElementById('bl-ex').textContent  = BL.filter(i=>i.type==='exp').length;
+  document.getElementById('ct-backlog').textContent = BL.length;
+  document.getElementById('ct-daily').textContent = BL.filter(i=>i.prio==='urgente').length||'!';
+  const spTodo = BL.filter(i=>i.sprint==='todo').length;
+  const spDoing = BL.filter(i=>i.sprint==='doing').length;
+  document.getElementById('sp-todo').textContent = spTodo;
+  document.getElementById('sp-doing').textContent = spDoing;
+}
+
+function filterBL(f) { blFilter=f; renderBL(); }
+
+function renderBL() {
+  const el = document.getElementById('bl-list');
+  if(!el) return;
+  const items = blFilter==='all' ? BL : BL.filter(i=>i.type===blFilter);
+  if(!items.length){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:12px">Nenhum item. Alertas detectados pela IA aparecem aqui automaticamente.</div>';return;}
+  el.innerHTML = items.map(i=>`
+    <div class="bl-item">
+      <div class="bl-icon ${i.type}"><i class="ti ${BL_ICON[i.type]}"></i></div>
+      <div style="flex:1">
+        <div class="bl-title">${i.title}</div>
+        <div class="bl-meta">${BL_LABEL[i.type]} · fonte: ${i.src}</div>
+      </div>
+      <div class="bl-right">
+        <span class="bdg ${BL_PRIO_COL[i.prio]}">${i.prio}</span>
+        <div style="display:flex;gap:4px">
+          <button class="aa" onclick="moveSprint(${i.id})">→ sprint</button>
+          <button class="aa" onclick="rmBL(${i.id})">✕</button>
+        </div>
+      </div>
+    </div>`).join('');
+  updateBLBadge();
+}
+
+function moveSprint(id){ const i=BL.find(x=>x.id===id); if(i){i.sprint='doing';renderBL();renderSprint();} }
+function rmBL(id){ const idx=BL.findIndex(x=>x.id===id); if(idx>-1){BL.splice(idx,1);renderBL();updateBLBadge();} }
+
+function renderSprint() {
+  const todo=document.getElementById('sp-col-todo');
+  const doing=document.getElementById('sp-col-doing');
+  if(!todo||!doing) return;
+  todo.innerHTML = BL.filter(i=>i.sprint==='todo').slice(0,6).map(i=>`
+    <div class="scard" onclick="moveSprint(${i.id})" style="cursor:pointer">
+      <div class="scard-title">${i.title.slice(0,52)}</div>
+      <div class="scard-meta">${BL_LABEL[i.type]} · ${i.prio} · clique para iniciar</div>
+    </div>`).join('');
+  doing.innerHTML = BL.filter(i=>i.sprint==='doing').map(i=>`
+    <div class="scard">
+      <div class="scard-title">${i.title.slice(0,52)}</div>
+      <div class="scard-meta">${BL_LABEL[i.type]} · em progresso</div>
+    </div>`).join('');
+}
+
+function moveTopSprint() {
+  BL.filter(i=>i.sprint==='todo'&&(i.prio==='urgente'||i.prio==='alta')).slice(0,4).forEach(i=>i.sprint='doing');
+  renderBL(); renderSprint();
+}
+
+// ── TOAST ────────────────────────────────────────────────────
+function toast(msg) {
+  const el=document.getElementById('toast');
+  el.textContent='✓ '+msg;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ── DATE ─────────────────────────────────────────────────────
+const now = new Date();
+document.getElementById('top-date').textContent = now.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
+
+// ── AI AGENTS ────────────────────────────────────────────────
+const SYSTEMS = {
+  media:`Você é o Media Analyst da Ybera. Dados reais Solomon jun/2026: Google ROAS 5.54x (gasto R$19.4k, receita R$107.6k, CTR 3.48%, CPC R$0.69, conv/sessão 2.2%). Meta ROAS 3.28x Solomon (plataforma 48x — divergência grave), gasto R$6.4k, receita R$21.2k, CTR 2.29%, CPC R$0.40, frequência 1.63. Melhor dia: 05/jun ROAS 10x. Criativos: "me mimei" ROAS 3.15x (top), 7 de 10 criativos com ROAS 0x. Responda em português, direto, max 220 palavras. Use 🔴🟡🟢.`,
+  ecom:`Você é o E-commerce Analyst da Ybera. Dados reais Solomon: mai/26 receita R$634k, conversão 1.08%, 249k sessões, ticket R$235, CAC R$62, retenção m1 0.04% (CRÍTICO — benchmark 15-25%), 86.3% receita novos clientes, margem 65%. Jun/26: receita R$149k, ROAS 5.78x, CAC R$47. Funil: Add Customer Info com 0 eventos (bug pixel). Top produtos: Soro Vello R$92k conv 4.1%, Escova 150g R$84k. Responda em português, direto, max 220 palavras. Use 🔴🟡🟢.`,
+  creative:`Você é o Creative Analyst da Ybera especialista em criativos de performance. Portfolio Meta: "me mimei" (imagem, ROAS 3.15x, freq 1.38 — top), 7 de 10 criativos com ROAS 0x, "progressiva mais vendida" (vídeo UGC ROAS 0x — menciona incêndio, CTA errado), hook rate médio 1.84% (meta 3%+), 25 dias sem novo criativo (desde 15/mai). Responda em português, max 220 palavras. Use 🔴🟡🟢.`,
+  growth:`Você é o Growth Strategist da Ybera. Visão consolidada jun/2026: receita site R$149k (9 dias), ROAS 5.78x, MER 17.3%, CAC R$47, margem 72%. Vs mai: ROAS era 4.29x, MER 23.3%, CAC R$62 — melhora consistente. Riscos: retenção 0.04%, dependência Google 72% da receita, 7 de 10 criativos Meta sem retorno, 25 dias sem criativo novo, bug pixel Add Customer Info. Oportunidades: dia 05/jun ROAS 10x (o que aconteceu?), escala Google Shopping, ativar CRM retenção. Responda em português, executivo, max 250 palavras. Use 🔴🟡🟢.`
+};
+
+let curAgent = 'growth';
+
+function selectAgent(id) {
+  curAgent=id;
+  document.querySelectorAll('[id^="ag-"]').forEach(el=>{el.classList.remove('on');el.style.borderColor='';el.style.background='';});
+  const el=document.getElementById('ag-'+id);
+  if(el){el.style.borderColor='rgba(184,245,66,.3)';el.style.background='var(--lime-bg)';}
+  const labels={media:'Media Analyst',ecom:'E-commerce Analyst',creative:'Creative Analyst',growth:'Growth Strategist'};
+  const shortcuts={
+    media:['Onde aumentar budget?','Meta vs Google hoje','Escalar Shopping'],
+    ecom:['Por que retenção 0.04%?','Melhor produto por margem','Melhorar aprovação'],
+    creative:['Criativos para pausar?','Novo hook para UGC','Variações do me mimei'],
+    growth:['Top 3 ações da semana','O que explica o ROAS 10x?','Plano de retenção 90 dias']
+  };
+  document.getElementById('ai-agent-label').textContent=labels[id];
+  document.getElementById('ai-status').textContent='pronto';
+  document.getElementById('ai-shortcuts').innerHTML=shortcuts[id].map(s=>`<button class="aa" onclick="setQ('ai-q','${s}')">${s}</button>`).join('');
+}
+
+function setQ(id, v){ document.getElementById(id).value=v; }
+
+async function callAI(sys, prompt, outId) {
+  const out=document.getElementById(outId);
+  if(!out) return;
+  out.className='ai-out';
+  out.textContent='Consultando…';
+  try {
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:900,system:sys,messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();
+    out.textContent=d.content?.map(b=>b.text||'').join('')||'Sem resposta.';
+  } catch(e){ out.textContent='Erro de conexão.'; }
+}
+
+function runQ(agent, qId, outId){ const q=document.getElementById(qId)?.value?.trim(); if(q) callAI(SYSTEMS[agent],q,outId); }
+function runAI(){ const q=document.getElementById('ai-q')?.value?.trim(); if(q){document.getElementById('ai-status').textContent='pensando…';callAI(SYSTEMS[curAgent],q,'ai-out').then(()=>document.getElementById('ai-status').textContent='concluído');} }
+
+function runBriefing(){
+  const f=document.getElementById('bf-focus').value;
+  const prompts={geral:'Gere um briefing executivo completo do dia 09/jun/2026 com dados reais.',midia:'Analise a performance de mídia paga de hoje 09/jun com foco em onde agir.',exec:'Gere um resumo executivo de 5 linhas para o CEO sobre o dia 09/jun/2026.',ops:'Liste os principais gargalos operacionais desta semana com sugestões de ação.'};
+  callAI(SYSTEMS.growth, prompts[f]||prompts.geral, 'bf-out');
+}
+
+function genBrief(){
+  const p=document.getElementById('bg-prod').value, o=document.getElementById('bg-obj').value, f=document.getElementById('bg-fmt').value, c=document.getElementById('bg-ctx').value;
+  const sys=`Especialista em criativos de performance para beleza. Contexto Ybera: Escova Progressiva é o produto mais vendido (9705 avaliações, 4.8★, mais vendido do Brasil). "me mimei" (imagem, oferta 10% OFF, cupom MEMIMEI) é o top criativo ROAS 3.15x. Gere um brief criativo completo e acionável com: Objetivo, Público, Mensagem principal, Hook (3 opções), Estrutura, CTA, O que evitar.`;
+  callAI(sys,`Produto: ${p}\nObjetivo: ${o}\nFormato: ${f}\nContexto: ${c||'substituir criativo de baixa performance'}`, 'brief-out');
+}
+
+function genCopy(){
+  const p=document.getElementById('cg-prod').value, t=document.getElementById('cg-tom').value, ch=document.getElementById('cg-ch').value, n=document.getElementById('cg-n').value;
+  const sys=`Copywriter especialista em e-commerce de beleza. Escova Progressiva: 4.8★, 9705 avaliações, mais vendida do Brasil. Cupom MEMIMEI 10% OFF converte. Gere copies específicos, diretos, focados em conversão. Para cada variação: Headline, Corpo, CTA.`;
+  callAI(sys,`Produto: ${p}\nTom: ${t}\nCanal: ${ch}\n${n} variações`, 'copy-out');
+}
+
+function genMonthly(){
+  const t=document.getElementById('mo-type').value;
+  const prompts={exec:'Gere um resumo executivo completo do mês de maio/2026.',midia:'Gere uma análise detalhada de mídia paga de maio/2026 com Google vs Meta.',retencao:'Analise o problema de retenção 0.04% em maio/2026 e gere um plano de ação.',oport:'Liste as principais oportunidades para junho/2026 baseado nos dados de maio.'};
+  callAI(SYSTEMS.growth, prompts[t], 'mo-out');
+}
+
+updateBLBadge();
+</script>
+</body>
+</html>
